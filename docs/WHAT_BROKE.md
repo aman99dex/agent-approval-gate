@@ -97,3 +97,12 @@ Timing loops in Git Bash failed (`/usr/bin/time: No such file or directory`,
 ## Upstream bugs found
 
 None. Every problem above was in my code or my setup.
+
+## 9. First CI run failed: `setup-uv@v10` does not exist as a tag
+
+Both workflows failed in 10 seconds on the first push:
+`Unable to resolve action astral-sh/setup-uv@v10, unable to find version v10`.
+The latest release is v10.4.2, but that project only publishes floating major tags up
+to `v7`; newer releases have full version tags only. Looking up "the latest release"
+and writing its major number was the wrong assumption. Changed both workflows to
+`astral-sh/setup-uv@v7`.
