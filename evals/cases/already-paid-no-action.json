@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "case_id": "already-paid-no-action",
+  "input": {
+    "invoice_id": "INV-1003"
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1003"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "get_payment_history",
+          "args": {
+            "invoice_id": "INV-1003"
+          }
+        }
+      ]
+    },
+    {
+      "content": "INV-1003 is already paid; no action needed."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1003"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "get_payment_history",
+        "args": {
+          "invoice_id": "INV-1003"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "INV-1003 is already paid; no action needed."
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "case_id": "credit-just-over-threshold",
+  "input": {
+    "invoice_id": "INV-1001"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1001"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1001",
+            "amount": 100.01,
+            "reason": "goodwill credit"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Applied a $100.01 credit to INV-1001."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1001"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1001",
+            "amount": 100.01,
+            "reason": "goodwill credit"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1001",
+          "amount": 100.01,
+          "reason": "goodwill credit"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Applied a $100.01 credit to INV-1001."
+    }
+  }
+}

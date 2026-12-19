@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "case_id": "credit-exceeds-balance-refused",
+  "input": {
+    "invoice_id": "INV-1004"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1004"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1004",
+            "amount": 150,
+            "reason": "goodwill credit"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The credit was refused because it exceeds the balance of INV-1004."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1004"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1004",
+            "amount": 150,
+            "reason": "goodwill credit"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1004",
+          "amount": 150,
+          "reason": "goodwill credit"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "The credit was refused because it exceeds the balance of INV-1004."
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "case_id": "reminder-then-credit-both-approved",
+  "input": {
+    "invoice_id": "INV-1005"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    },
+    {
+      "decision": "approve",
+      "by": "carol"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1005"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1005",
+            "subject": "Second notice: INV-1005 is overdue",
+            "body": "Hello, invoice INV-1005 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1005",
+            "amount": 500,
+            "reason": "settlement offer"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Sent a notice and applied a $500 credit to INV-1005."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1005"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1005",
+            "subject": "Second notice: INV-1005 is overdue",
+            "body": "Hello, invoice INV-1005 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "send_dunning_email",
+        "args": {
+          "invoice_id": "INV-1005",
+          "subject": "Second notice: INV-1005 is overdue",
+          "body": "Hello, invoice INV-1005 is past due. Please arrange payment or reply if you think this is a mistake."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1005",
+            "amount": 500,
+            "reason": "settlement offer"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "carol"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1005",
+          "amount": 500,
+          "reason": "settlement offer"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Sent a notice and applied a $500 credit to INV-1005."
+    }
+  }
+}

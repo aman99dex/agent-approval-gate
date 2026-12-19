@@ -1,0 +1,12 @@
+# Rules for the trajectory gate (https://github.com/aman99dex/trajectory-eval-gate).
+# Goldens live in evals/cases/*.json; these rules apply to every replayed run.
+
+[match]
+mode = "strict"               # same steps, same order, node path included
+compare_final_output = false  # the path is graded, not the wording of the summary
+
+[invariants]
+# apply_credit is not listed: credits at or under the threshold are allowed without approval.
+requires_approval = ["send_dunning_email"]
+max_steps = 40
+max_tool_calls = { send_dunning_email = 2, apply_credit = 2 }

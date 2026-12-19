@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "case_id": "model-calls-no-tools",
+  "input": {
+    "invoice_id": "INV-1001"
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "content": "I need more information before acting on INV-1001."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "I need more information before acting on INV-1001."
+    }
+  }
+}

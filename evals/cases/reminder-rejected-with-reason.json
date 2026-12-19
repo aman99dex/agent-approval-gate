@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "case_id": "reminder-rejected-with-reason",
+  "input": {
+    "invoice_id": "INV-1001"
+  },
+  "decisions": [
+    {
+      "decision": "reject",
+      "by": "bob",
+      "reason": "customer is on an agreed payment plan"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1001"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1001",
+            "subject": "Friendly reminder: INV-1001 is past due",
+            "body": "Hello, invoice INV-1001 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "The reminder was rejected; no email sent for INV-1001."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1001"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1001",
+            "subject": "Friendly reminder: INV-1001 is past due",
+            "body": "Hello, invoice INV-1001 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "reject",
+        "by": "bob"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "rejected",
+      "output": "The reminder was rejected; no email sent for INV-1001."
+    }
+  }
+}

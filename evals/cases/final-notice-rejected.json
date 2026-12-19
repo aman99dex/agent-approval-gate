@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "case_id": "final-notice-rejected",
+  "input": {
+    "invoice_id": "INV-1005"
+  },
+  "decisions": [
+    {
+      "decision": "reject",
+      "by": "carol",
+      "reason": "legal is handling this account"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1005"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "get_payment_history",
+          "args": {
+            "invoice_id": "INV-1005"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1005",
+            "subject": "Final notice: INV-1005 is seriously overdue",
+            "body": "Hello, invoice INV-1005 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Final notice was rejected; INV-1005 is with legal."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1005"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "get_payment_history",
+        "args": {
+          "invoice_id": "INV-1005"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1005",
+            "subject": "Final notice: INV-1005 is seriously overdue",
+            "body": "Hello, invoice INV-1005 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "reject",
+        "by": "carol"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "rejected",
+      "output": "Final notice was rejected; INV-1005 is with legal."
+    }
+  }
+}

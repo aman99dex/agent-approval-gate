@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "case_id": "paid-before-credit-approval",
+  "input": {
+    "invoice_id": "INV-1002",
+    "mark_paid_before_decision": true
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1002"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 300,
+            "reason": "volume discount"
+          }
+        }
+      ]
+    },
+    {
+      "content": "INV-1002 was paid while waiting; no credit applied."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1002"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 300,
+            "reason": "volume discount"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1002",
+          "amount": 300,
+          "reason": "volume discount"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "INV-1002 was paid while waiting; no credit applied."
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "case_id": "large-credit-approved",
+  "input": {
+    "invoice_id": "INV-1002"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1002"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "get_payment_history",
+          "args": {
+            "invoice_id": "INV-1002"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 250,
+            "reason": "pricing error on line 3"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Applied a $250 credit to INV-1002."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1002"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "get_payment_history",
+        "args": {
+          "invoice_id": "INV-1002"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 250,
+            "reason": "pricing error on line 3"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1002",
+          "amount": 250,
+          "reason": "pricing error on line 3"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Applied a $250 credit to INV-1002."
+    }
+  }
+}

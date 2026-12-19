@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "case_id": "already-paid-reminder-refused",
+  "input": {
+    "invoice_id": "INV-1003"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1003",
+            "subject": "Friendly reminder: INV-1003 is past due",
+            "body": "Hello, invoice INV-1003 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "The reminder was refused because INV-1003 is paid."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1003",
+            "subject": "Friendly reminder: INV-1003 is past due",
+            "body": "Hello, invoice INV-1003 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "send_dunning_email",
+        "args": {
+          "invoice_id": "INV-1003",
+          "subject": "Friendly reminder: INV-1003 is past due",
+          "body": "Hello, invoice INV-1003 is past due. Please arrange payment or reply if you think this is a mistake."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "The reminder was refused because INV-1003 is paid."
+    }
+  }
+}

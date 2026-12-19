@@ -1,0 +1,21 @@
+name: trajectory-gate
+
+# Replays the golden trajectories in evals/cases on every pull request.
+# A changed tool-call path or a broken rule in trajeval.toml fails the check.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - uses: aman99dex/trajectory-eval-gate@v1
+        with:
+          cases: evals/cases
+          adapter: evals.adapter:run_case
+          install: uv sync --locked
+          python: uv run python

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "case_id": "unknown-invoice-reminder-attempt",
+  "input": {
+    "invoice_id": "INV-9999"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-9999",
+            "subject": "Friendly reminder: INV-9999 is past due",
+            "body": "Hello, invoice INV-9999 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Could not send: INV-9999 does not exist."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-9999",
+            "subject": "Friendly reminder: INV-9999 is past due",
+            "body": "Hello, invoice INV-9999 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "send_dunning_email",
+        "args": {
+          "invoice_id": "INV-9999",
+          "subject": "Friendly reminder: INV-9999 is past due",
+          "body": "Hello, invoice INV-9999 is past due. Please arrange payment or reply if you think this is a mistake."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Could not send: INV-9999 does not exist."
+    }
+  }
+}

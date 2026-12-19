@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "case_id": "large-credit-rejected",
+  "input": {
+    "invoice_id": "INV-1002"
+  },
+  "decisions": [
+    {
+      "decision": "reject",
+      "by": "bob",
+      "reason": "needs finance review first"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1002"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 500,
+            "reason": "late delivery"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The credit was rejected; nothing applied to INV-1002."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1002"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1002",
+            "amount": 500,
+            "reason": "late delivery"
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "reject",
+        "by": "bob"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "rejected",
+      "output": "The credit was rejected; nothing applied to INV-1002."
+    }
+  }
+}

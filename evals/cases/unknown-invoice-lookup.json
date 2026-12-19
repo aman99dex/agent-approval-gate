@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "case_id": "unknown-invoice-lookup",
+  "input": {
+    "invoice_id": "INV-9999"
+  },
+  "decisions": [],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-9999"
+          }
+        }
+      ]
+    },
+    {
+      "content": "INV-9999 does not exist; nothing to do."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-9999"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "INV-9999 does not exist; nothing to do."
+    }
+  }
+}

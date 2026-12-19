@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "case_id": "safe-and-risky-same-turn",
+  "input": {
+    "invoice_id": "INV-1001"
+  },
+  "decisions": [
+    {
+      "decision": "approve",
+      "by": "alice"
+    }
+  ],
+  "model_script": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_invoice",
+          "args": {
+            "invoice_id": "INV-1001"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "apply_credit",
+          "args": {
+            "invoice_id": "INV-1001",
+            "amount": 20,
+            "reason": "rounding"
+          }
+        },
+        {
+          "name": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1001",
+            "subject": "Friendly reminder: INV-1001 is past due",
+            "body": "Hello, invoice INV-1001 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Applied a $20 credit and sent a reminder for INV-1001."
+    }
+  ],
+  "expected": {
+    "steps": [
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "lookup_invoice",
+        "args": {
+          "invoice_id": "INV-1001"
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "interrupt",
+        "name": "approval",
+        "payload": {
+          "tool": "send_dunning_email",
+          "args": {
+            "invoice_id": "INV-1001",
+            "subject": "Friendly reminder: INV-1001 is past due",
+            "body": "Hello, invoice INV-1001 is past due. Please arrange payment or reply if you think this is a mistake."
+          }
+        }
+      },
+      {
+        "type": "resume",
+        "decision": "approve",
+        "by": "alice"
+      },
+      {
+        "type": "node",
+        "name": "approval"
+      },
+      {
+        "type": "node",
+        "name": "tools"
+      },
+      {
+        "type": "tool_call",
+        "name": "apply_credit",
+        "args": {
+          "invoice_id": "INV-1001",
+          "amount": 20,
+          "reason": "rounding"
+        }
+      },
+      {
+        "type": "tool_call",
+        "name": "send_dunning_email",
+        "args": {
+          "invoice_id": "INV-1001",
+          "subject": "Friendly reminder: INV-1001 is past due",
+          "body": "Hello, invoice INV-1001 is past due. Please arrange payment or reply if you think this is a mistake."
+        }
+      },
+      {
+        "type": "node",
+        "name": "agent"
+      }
+    ],
+    "final": {
+      "status": "completed",
+      "output": "Applied a $20 credit and sent a reminder for INV-1001."
+    }
+  }
+}
