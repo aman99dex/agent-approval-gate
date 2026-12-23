@@ -1,4 +1,4 @@
-# agent-approval-gate
+# Agent Approval Gate: human-in-the-loop approval for AI agents with LangGraph and Slack
 
 A human-in-the-loop approval gate for an AI agent, with a teardown of how it was built.
 
@@ -401,3 +401,9 @@ tests/          50 tests, no network
 docs/           adr/, WHAT_BROKE.md
 LEARN.md        the whole project explained from zero
 ```
+
+## Related projects
+
+- [durable-agent-team](https://github.com/aman99dex/durable-agent-team): agents that survive crashes, on Temporal and LangGraph
+- [agent-code-sandbox](https://github.com/aman99dex/agent-code-sandbox): run AI-generated Python safely in gVisor
+- [trajectory-eval-gate](https://github.com/aman99dex/trajectory-eval-gate): CI checks for an agent's tool calls
