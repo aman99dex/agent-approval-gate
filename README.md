@@ -1,3 +1,5 @@
+<img src="docs/banner.svg" width="100%" alt="Agent Approval Gate. An agent wants to send a $250 credit, asks a human on Slack, waits three days, is approved, and the credit is sent once.">
+
 # Agent Approval Gate: human-in-the-loop approval for AI agents with LangGraph and Slack
 
 A human-in-the-loop approval gate for an AI agent, with a teardown of how it was built.
